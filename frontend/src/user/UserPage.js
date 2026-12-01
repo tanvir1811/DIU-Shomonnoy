@@ -6,6 +6,7 @@ import { getLoggedInUser, saveLoggedInUser, getSignupErrorMessage, isEmailValid,
 import { getNoteHeading } from "../note/noteFunctions";
 import { fetchMyNotes, updateNoteById, deleteNoteById } from "../note/noteApi";
 import { fetchMyQuestions, updateQuestionById, deleteQuestionById } from "../questionBank/questionApi";
+import { CgpaSection } from "../cgpa/CgpaSection";
 
 // Signup page for new students
 export function SignupPage() {
@@ -439,7 +440,7 @@ export function DashboardPage() {
   const activeKind = isQuestionTab ? questionKind : noteKind;
   const activeList = isQuestionTab ? questionList : noteList;
 
-  return (
+    return (
     <div>
       <h2>My dashboard</h2>
       <div className="toolbar">
@@ -449,11 +450,25 @@ export function DashboardPage() {
         <button className={isQuestionTab ? "btn btn-yellow" : "btn"} onClick={function () { setActiveTab("questions"); }}>
           My question banks ({questionList.length})
         </button>
+        <button className={activeTab === "cgpa" ? "btn btn-yellow" : "btn"} onClick={function () { setActiveTab("cgpa"); }}>
+          My CGPA
+        </button>
         <button className="btn" onClick={function () { navigate("/books", { state: { viewMine: true } }); }}>
           My books
         </button>
         <button className="btn" onClick={function () { navigate("/equipment", { state: { viewMine: true } }); }}>
           My equipment
+        </button>
+      </div>
+      <div className="toolbar">
+        <button className="btn" onClick={function () { navigate("/discussion", { state: { viewMine: true } }); }}>
+          My discussions
+        </button>
+        <button className="btn" onClick={function () { navigate("/events", { state: { viewMine: true } }); }}>
+          My events
+        </button>
+        <button className="btn" onClick={function () { navigate("/alumni"); }}>
+          My alumni card
         </button>
       </div>
       <div className="toolbar">
@@ -463,25 +478,38 @@ export function DashboardPage() {
         <button className="btn btn-yellow" onClick={function () { navigate("/equipment", { state: { openForm: true } }); }}>
           Upload equipment
         </button>
+        <button className="btn btn-yellow" onClick={function () { navigate("/discussion", { state: { openForm: true } }); }}>
+          Post a discussion
+        </button>
+        <button className="btn btn-yellow" onClick={function () { navigate("/events", { state: { openForm: true } }); }}>
+          Create an event
+        </button>
       </div>
-      {statusMessage !== "" && <div className={isStatusError ? "message-error" : "message-ok"}>{statusMessage}</div>}
-      {isLoading && <div className="spinner"></div>}
-      {!isLoading && activeList.length === 0 && <p className="message-empty">You have not uploaded anything here yet.</p>}
-      <div className="grid">
-        {activeList.map(function (item) {
-          return (
-            <DashboardItem
-              key={item[activeKind.idField]}
-              kind={activeKind}
-              isQuestion={isQuestionTab}
-              item={item}
-              onSaved={function (savedItem) { handleItemSaved(activeKind, savedItem); }}
-              onDeleted={function (itemId) { handleItemDeleted(activeKind, itemId); }}
-              onProblem={handleProblem}
-            />
-          );
-        })}
-      </div>
+
+      {activeTab === "cgpa" && <CgpaSection />}
+
+      {activeTab !== "cgpa" && (
+        <>
+          {statusMessage !== "" && <div className={isStatusError ? "message-error" : "message-ok"}>{statusMessage}</div>}
+          {isLoading && <div className="spinner"></div>}
+          {!isLoading && activeList.length === 0 && <p className="message-empty">You have not uploaded anything here yet.</p>}
+          <div className="grid">
+            {activeList.map(function (item) {
+              return (
+                <DashboardItem
+                  key={item[activeKind.idField]}
+                  kind={activeKind}
+                  isQuestion={isQuestionTab}
+                  item={item}
+                  onSaved={function (savedItem) { handleItemSaved(activeKind, savedItem); }}
+                  onDeleted={function (itemId) { handleItemDeleted(activeKind, itemId); }}
+                  onProblem={handleProblem}
+                />
+              );
+            })}
+          </div>
+        </>
+      )}
     </div>
   );
 }
