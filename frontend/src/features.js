@@ -13,6 +13,9 @@ import { DashboardPage, SignupPage, LoginPage, ProfilePage } from "./user/UserPa
 import { AdminLoginPage, AdminProfilePage, AdminDashboardPage } from "./admin/AdminPage";
 import { BookPage } from "./book/bookPage";
 import { EquipmentPage } from "./equipment/equipmentPage";
+import { DiscussionPage } from "./discussion/DiscussionPage"; // NEW
+import { EventPage } from "./event/EventPage";                // NEW
+import { AlumniPage } from "./alumni/AlumniPage";             // NEW
 
 
 // Menu groups, in the order they appear in the navbar
@@ -76,7 +79,7 @@ export const features = [
     title: "Discussion",
     description: "Ask questions, start threads and help each other out.",
     action: "Join the discussion",
-    component: null,
+    component: DiscussionPage, // NEW
   },
   {
     path: "/events",
@@ -84,7 +87,15 @@ export const features = [
     title: "Events",
     description: "Seminars, contests and club events with organizer, place and details.",
     action: "See events",
-    component: null,
+    component: EventPage, // NEW
+  },
+  {
+    path: "/alumni", // NEW
+    group: "Community",
+    title: "Alumni Connect",
+    description: "Find DIU graduates by batch and department and reach out for advice.",
+    action: "Meet the alumni",
+    component: AlumniPage,
   },
 ];
 

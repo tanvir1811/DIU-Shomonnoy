@@ -8,6 +8,12 @@ import { fetchAllNotes, deleteNoteById } from "../note/noteApi";
 import { fetchAllQuestions, deleteQuestionById } from "../questionBank/questionApi";
 import { fetchAllFaculty, addFaculty, updateFaculty, deleteFacultyById } from "../faculty/facultyApi";
 import { isFacultyFormValid } from "../faculty/facultyFunctions";
+import { fetchAllBooks, deleteBook } from "../book/bookApi";
+import { fetchAllEquipment, deleteEquipment } from "../equipment/equipmentApi";
+import { fetchAllDiscussions, deleteDiscussion } from "../discussion/discussionApi";
+import { fetchAllEvents, deleteEvent } from "../event/eventApi";
+import { fetchAllAlumni, deleteAlumniCard } from "../alumni/alumniApi";
+import { formatEventDate } from "../event/eventFunctions";
 
 // Options for a dropdown: the list from sampleData.js, plus the saved value if it is not in that list
 // (so an older record is not shown blank)
@@ -49,6 +55,27 @@ export function AdminLoginPage() {
     }
     saveLoggedInUser(adminUser);
     navigate("/admin/dashboard");
+  }
+
+    // Delete an inappropriate or reported discussion post after the admin confirms
+  async function handleDeleteDiscussionClick(discussionId) {
+    if (!window.confirm("Remove this post and all its comments?")) { return; }
+    try { await deleteDiscussion(discussionId); } catch (error) { if (stopOnBackendError(error)) { return; } console.log("Backend off, local only."); }
+    setDiscussionList(removeItemFromList(discussionList, "discussion_id", discussionId));
+  }
+
+  // Delete an inappropriate event after the admin confirms
+  async function handleDeleteEventClick(eventId) {
+    if (!window.confirm("Remove this event?")) { return; }
+    try { await deleteEvent(eventId); } catch (error) { if (stopOnBackendError(error)) { return; } console.log("Backend off, local only."); }
+    setEventList(removeItemFromList(eventList, "event_id", eventId));
+  }
+
+  // Delete a wrong or fake alumni card after the admin confirms
+  async function handleDeleteAlumniClick(alumniId) {
+    if (!window.confirm("Remove this alumni card?")) { return; }
+    try { await deleteAlumniCard(alumniId); } catch (error) { if (stopOnBackendError(error)) { return; } console.log("Backend off, local only."); }
+    setAlumniList(removeItemFromList(alumniList, "Alumni_id", alumniId));
   }
 
   return (
@@ -128,13 +155,18 @@ export function AdminProfilePage() {
   );
 }
 
-// Admin dashboard: manage faculty, remove notes and questions
+// Admin dashboard: manage faculty, remove notes, questions, books and equipment
 export function AdminDashboardPage() {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState("faculty");
   const [facultyList, setFacultyList] = useState([]);
   const [noteList, setNoteList] = useState([]);
   const [questionList, setQuestionList] = useState([]);
+  const [bookList, setBookList] = useState([]);
+  const [equipmentList, setEquipmentList] = useState([]);
+  const [discussionList, setDiscussionList] = useState([]);
+  const [eventList, setEventList] = useState([]);
+  const [alumniList, setAlumniList] = useState([]);
   const [facultyForm, setFacultyForm] = useState(getEmptyFacultyForm());
   const [editingFacultyId, setEditingFacultyId] = useState(null);
   const [statusMessage, setStatusMessage] = useState("");
@@ -145,12 +177,17 @@ export function AdminDashboardPage() {
   // the "Created faculties" bar opens and closes the list
   const [isFacultyListOpen, setIsFacultyListOpen] = useState(false);
 
-  // Load all three lists when the dashboard opens
+  // Load all lists when the dashboard opens
   useEffect(function () {
     async function loadEverything() {
-      try { setFacultyList(await fetchAllFaculty()); } catch (error) { setFacultyList(sampleFaculty); }
-      try { setNoteList(await fetchAllNotes()); } catch (error) { setNoteList(sampleNotes); }
-      try { setQuestionList(await fetchAllQuestions()); } catch (error) { setQuestionList(sampleQuestions); }
+      try { setFacultyList(await fetchAllFaculty()); } catch (error) { setFacultyList([]); }
+      try { setNoteList(await fetchAllNotes()); } catch (error) { setNoteList([]); }
+      try { setQuestionList(await fetchAllQuestions()); } catch (error) { setQuestionList([]); }
+      try { setBookList(await fetchAllBooks()); } catch (error) { setBookList([]); }
+      try { setEquipmentList(await fetchAllEquipment()); } catch (error) { setEquipmentList([]); }
+      try { setDiscussionList(await fetchAllDiscussions()); } catch (error) { setDiscussionList([]); }
+      try { setEventList(await fetchAllEvents()); } catch (error) { setEventList([]); }
+      try { setAlumniList(await fetchAllAlumni()); } catch (error) { setAlumniList([]); }
     }
     loadEverything();
   }, []);
@@ -272,6 +309,20 @@ export function AdminDashboardPage() {
     setQuestionList(removeItemFromList(questionList, "QuestionBankId", questionId));
   }
 
+  // Delete an inappropriate book listing after the admin confirms
+  async function handleDeleteBookClick(listingId) {
+    if (!window.confirm("Remove this book listing?")) { return; }
+    try { await deleteBook(listingId); } catch (error) { if (stopOnBackendError(error)) { return; } console.log("Backend off, local only."); }
+    setBookList(removeItemFromList(bookList, "Listing_id", listingId));
+  }
+
+  // Delete an inappropriate equipment listing after the admin confirms
+  async function handleDeleteEquipmentClick(equipmentId) {
+    if (!window.confirm("Remove this equipment listing?")) { return; }
+    try { await deleteEquipment(equipmentId); } catch (error) { if (stopOnBackendError(error)) { return; } console.log("Backend off, local only."); }
+    setEquipmentList(removeItemFromList(equipmentList, "Equipment_id", equipmentId));
+  }
+
   if (!isAdminLoggedIn()) {
     return (
       <div className="message-empty">
@@ -291,6 +342,11 @@ export function AdminDashboardPage() {
         <button className="btn" onClick={function () { setActiveTab("faculty"); }}>Faculty</button>
         <button className="btn" onClick={function () { setActiveTab("notes"); }}>Notes</button>
         <button className="btn" onClick={function () { setActiveTab("questions"); }}>Questions</button>
+        <button className="btn" onClick={function () { setActiveTab("books"); }}>Books</button>
+        <button className="btn" onClick={function () { setActiveTab("equipment"); }}>Equipment</button>
+        <button className="btn" onClick={function () { setActiveTab("discussions"); }}>Discussions</button>
+        <button className="btn" onClick={function () { setActiveTab("events"); }}>Events</button>
+        <button className="btn" onClick={function () { setActiveTab("alumni"); }}>Alumni</button>
       </div>
       {statusMessage !== "" && <div className="message-ok">{statusMessage}</div>}
 
@@ -388,6 +444,102 @@ export function AdminDashboardPage() {
                 <h3>{question.Title}</h3>
                 <p className="muted">{question.ExamType} · {question.Department}</p>
                 <button className="btn btn-danger" onClick={function () { handleDeleteQuestionClick(question.QuestionBankId); }}>Remove question</button>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {activeTab === "books" && (
+        <div className="grid">
+          {bookList.length === 0 && <p className="message-empty">No book listings to review.</p>}
+          {bookList.map(function (book) {
+            return (
+              <div className="card book-card" key={book.Listing_id}>
+                {book.Photo_url !== "" ? (
+                  <img className="book-image" src={book.Photo_url} alt={book.Title} />
+                ) : (
+                  <div className="book-image book-no-image">No photo</div>
+                )}
+                <h3>{book.Title}</h3>
+                <span className="tag">{book.Asking_Type}</span> <span className="tag">{book.Book_Condition}</span>
+                <p className="muted">{book.Course}{book.Edition ? " · " + book.Edition + " edition" : ""}</p>
+                <p><strong>{book.Asking_Type === "Lend" || book.Price === null ? "Free" : "৳ " + book.Price}</strong></p>
+                <button className="btn btn-danger" onClick={function () { handleDeleteBookClick(book.Listing_id); }}>Remove book</button>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {activeTab === "equipment" && (
+        <div className="grid">
+          {equipmentList.length === 0 && <p className="message-empty">No equipment listings to review.</p>}
+          {equipmentList.map(function (item) {
+            return (
+              <div className="card equipment-card" key={item.Equipment_id}>
+                {item.Picture_url !== "" ? (
+                  <img className="equipment-image" src={item.Picture_url} alt={item.Title} />
+                ) : (
+                  <div className="equipment-image equipment-no-image">No picture</div>
+                )}
+                <h3>{item.Title}</h3>
+                <span className="tag">{item.Asking_Type}</span> <span className="tag">{item.Equipment_Condition}</span>
+                <p><strong>{item.Asking_Type === "Lend" || item.Price === null ? "Free" : "৳ " + item.Price}</strong></p>
+                <button className="btn btn-danger" onClick={function () { handleDeleteEquipmentClick(item.Equipment_id); }}>Remove equipment</button>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+            {/* Reported posts come first so the admin sees them straight away */}
+      {activeTab === "discussions" && (
+        <div className="grid">
+          {discussionList.length === 0 && <p className="message-empty">No discussion posts to review.</p>}
+          {[...discussionList].sort(function (a, b) { return b.Report_count - a.Report_count; }).map(function (post) {
+            return (
+              <div className="card" key={post.discussion_id}>
+                <h3>{post.Title}</h3>
+                {post.Report_count > 0 && <span className="tag">⚠ {post.Report_count} report{post.Report_count > 1 ? "s" : ""}</span>}
+                <p className="pre-text">{post.Content}</p>
+                <p className="muted">By {post.Author_name} · {post.created_at} · {post.Comment_count} comments</p>
+                <button className="btn btn-danger" onClick={function () { handleDeleteDiscussionClick(post.discussion_id); }}>Remove post</button>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {activeTab === "events" && (
+        <div className="grid">
+          {eventList.length === 0 && <p className="message-empty">No events to review.</p>}
+          {eventList.map(function (event) {
+            return (
+              <div className="card" key={event.event_id}>
+                {event.Poster_url !== "" && <img className="event-poster" src={event.Poster_url} alt={event.Title} />}
+                <h3>{event.Title}</h3>
+                <span className="tag">{event.Event_Type}</span>
+                <p className="muted">{formatEventDate(event.Event_Date)} · {event.Place}</p>
+                <p className="muted">Organizer: {event.Organizer} · posted by {event.Creator_name}</p>
+                <button className="btn btn-danger" onClick={function () { handleDeleteEventClick(event.event_id); }}>Remove event</button>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {activeTab === "alumni" && (
+        <div className="grid">
+          {alumniList.length === 0 && <p className="message-empty">No alumni cards to review.</p>}
+          {alumniList.map(function (card) {
+            return (
+              <div className="card alumni-card" key={card.Alumni_id}>
+                <img className="alumni-photo" src={card.Photo_url} alt={card.Name} />
+                <h3>{card.Name}</h3>
+                <span className="tag">Batch {card.Batch}</span> <span className="tag">Class of {card.Graduation_Year}</span>
+                <p className="muted">{card.Department} · {card.Email}</p>
+                <button className="btn btn-danger" onClick={function () { handleDeleteAlumniClick(card.Alumni_id); }}>Remove card</button>
               </div>
             );
           })}

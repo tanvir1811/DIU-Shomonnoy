@@ -13,6 +13,10 @@ const facultyRoutes = require("./faculty/facultyRoutes");
 const bookRoutes = require("./book/bookRoutes");
 const equipmentRoutes = require("./equipment/equipmentRoutes");
 const requestRoutes = require("./request/requestRoutes");
+const discussionRoutes = require("./discussion/discussionRoutes"); // NEW
+const eventRoutes = require("./event/eventRoutes");               // NEW
+const alumniRoutes = require("./alumni/alumniRoutes");            // NEW
+const cgpaRoutes = require("./cgpa/cgpaRoutes");                  // NEW
 
 const app = express();
 
@@ -27,6 +31,10 @@ app.use("/api/books", bookRoutes);
 app.use("/api/equipment", equipmentRoutes);
 app.use("/api/question-bank", questionRoutes);
 app.use("/api/faculty", facultyRoutes);
+app.use("/api/discussions", discussionRoutes); // NEW
+app.use("/api/events", eventRoutes);           // NEW
+app.use("/api/alumni", alumniRoutes);          // NEW
+app.use("/api/cgpa", cgpaRoutes);              // NEW
 
 // Request emails: max 10 requests per 15 minutes from one IP, then the route
 app.use("/api/requests", rateLimit({ windowMs: 15 * 60 * 1000, max: 10 }));

@@ -29,5 +29,7 @@ module.exports = {
   uploadNoteFile: makeUploader("notes", false),
   uploadQuestionFiles: makeUploader("questions", false),
   uploadEquipmentFile: makeUploader("equipment", true),
-  uploadBookPhoto: makeUploader("books", true), // NEW: book photos (images only // NEW: equipment pictures (images only)
+  uploadBookPhoto: makeUploader("books", true),
+  uploadEventPoster: makeUploader("events", true),   // NEW: event posters (images only)
+  uploadAlumniPhoto: makeUploader("alumni", true),   // NEW: alumni card photos (images only)
 };

@@ -16,6 +16,19 @@ function requireLogin(req, res, next) {
   }
 }
 
+// Like requireLogin, but a visitor with no (or a bad) token is allowed through with req.auth = null.
+// Used by public pages that show extra info to logged-in people (e.g. "you upvoted this").
+function optionalLogin(req, res, next) {
+  const header = req.headers.authorization || "";
+  const token = header.startsWith("Bearer ") ? header.slice(7) : "";
+  try {
+    req.auth = jwt.verify(token, process.env.JWT_SECRET);
+  } catch (error) {
+    req.auth = null;
+  }
+  next();
+}
+
 function requireAdmin(req, res, next) {
   requireLogin(req, res, function () {
     if (req.auth.role !== "admin") {
@@ -25,4 +38,4 @@ function requireAdmin(req, res, next) {
   });
 }
 
-module.exports = { makeToken, requireLogin, requireAdmin };
+module.exports = { makeToken, requireLogin, optionalLogin, requireAdmin };
