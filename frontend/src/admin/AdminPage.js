@@ -57,27 +57,6 @@ export function AdminLoginPage() {
     navigate("/admin/dashboard");
   }
 
-    // Delete an inappropriate or reported discussion post after the admin confirms
-  async function handleDeleteDiscussionClick(discussionId) {
-    if (!window.confirm("Remove this post and all its comments?")) { return; }
-    try { await deleteDiscussion(discussionId); } catch (error) { if (stopOnBackendError(error)) { return; } console.log("Backend off, local only."); }
-    setDiscussionList(removeItemFromList(discussionList, "discussion_id", discussionId));
-  }
-
-  // Delete an inappropriate event after the admin confirms
-  async function handleDeleteEventClick(eventId) {
-    if (!window.confirm("Remove this event?")) { return; }
-    try { await deleteEvent(eventId); } catch (error) { if (stopOnBackendError(error)) { return; } console.log("Backend off, local only."); }
-    setEventList(removeItemFromList(eventList, "event_id", eventId));
-  }
-
-  // Delete a wrong or fake alumni card after the admin confirms
-  async function handleDeleteAlumniClick(alumniId) {
-    if (!window.confirm("Remove this alumni card?")) { return; }
-    try { await deleteAlumniCard(alumniId); } catch (error) { if (stopOnBackendError(error)) { return; } console.log("Backend off, local only."); }
-    setAlumniList(removeItemFromList(alumniList, "Alumni_id", alumniId));
-  }
-
   return (
     <form className="form-box" onSubmit={handleAdminLoginSubmit}>
       <h2>Admin login</h2>
@@ -321,6 +300,27 @@ export function AdminDashboardPage() {
     if (!window.confirm("Remove this equipment listing?")) { return; }
     try { await deleteEquipment(equipmentId); } catch (error) { if (stopOnBackendError(error)) { return; } console.log("Backend off, local only."); }
     setEquipmentList(removeItemFromList(equipmentList, "Equipment_id", equipmentId));
+  }
+
+  // Delete an inappropriate or reported discussion post after the admin confirms
+  async function handleDeleteDiscussionClick(discussionId) {
+    if (!window.confirm("Remove this post and all its comments?")) { return; }
+    try { await deleteDiscussion(discussionId); } catch (error) { if (stopOnBackendError(error)) { return; } console.log("Backend off, local only."); }
+    setDiscussionList(removeItemFromList(discussionList, "discussion_id", discussionId));
+  }
+
+  // Delete an inappropriate event after the admin confirms
+  async function handleDeleteEventClick(eventId) {
+    if (!window.confirm("Remove this event?")) { return; }
+    try { await deleteEvent(eventId); } catch (error) { if (stopOnBackendError(error)) { return; } console.log("Backend off, local only."); }
+    setEventList(removeItemFromList(eventList, "event_id", eventId));
+  }
+
+  // Delete a wrong or fake alumni card after the admin confirms
+  async function handleDeleteAlumniClick(alumniId) {
+    if (!window.confirm("Remove this alumni card?")) { return; }
+    try { await deleteAlumniCard(alumniId); } catch (error) { if (stopOnBackendError(error)) { return; } console.log("Backend off, local only."); }
+    setAlumniList(removeItemFromList(alumniList, "Alumni_id", alumniId));
   }
 
   if (!isAdminLoggedIn()) {
