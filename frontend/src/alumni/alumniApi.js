@@ -1,7 +1,7 @@
 // Same pattern as bookApi.js, but for /api/alumni (photo upload via FormData)
 import { getAuthHeader, makeAuthApiError } from "../user/userFunctions";
 
-const API_URL = "http://localhost:5000/api/alumni";
+const API_URL = (process.env.REACT_APP_API_URL || "http://localhost:5000") + "/api/alumni";
 
 // Every alumni route needs a login. Do not set Content-Type: the browser sets it for FormData.
 async function request(url, options = {}) {

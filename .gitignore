@@ -7,3 +7,4 @@ node_modules/
 .env
 backend/uploads/
 .vscode/
+backend/.env.cloud

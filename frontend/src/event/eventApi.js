@@ -1,7 +1,7 @@
 // Same pattern as bookApi.js, but for /api/events (poster upload via FormData)
 import { getAuthHeader, makeApiError, makeAuthApiError } from "../user/userFunctions";
 
-const API_URL = "http://localhost:5000/api/events";
+const API_URL = (process.env.REACT_APP_API_URL || "http://localhost:5000") + "/api/events";
 
 // Do not set Content-Type here: the browser sets it for FormData
 async function request(url, options = {}, needsLogin = true) {

@@ -1,7 +1,7 @@
 // Same pattern as noteApi.js, but for /api/books (with photo upload via FormData)
 import { getAuthHeader, makeApiError, makeAuthApiError } from "../user/userFunctions";
 
-const API_URL = "http://localhost:5000/api/books";
+const API_URL = (process.env.REACT_APP_API_URL || "http://localhost:5000") + "/api/books";
 
 // Do not set Content-Type here: the browser sets it for FormData
 async function request(url, options = {}, needsLogin = true) {

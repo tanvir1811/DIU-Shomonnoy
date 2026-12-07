@@ -1,6 +1,6 @@
 import { getAuthHeader, makeAuthApiError } from "../user/userFunctions";
 
-const BASE_URL = "http://localhost:5000/api/faculty";
+const BASE_URL = (process.env.REACT_APP_API_URL || "http://localhost:5000") + "/api/faculty";
 
 // Put the faculty text fields and the optional photo file into one FormData
 function makeFacultyFormData(facultyValues, photoFile) {

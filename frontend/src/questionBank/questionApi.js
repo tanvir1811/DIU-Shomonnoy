@@ -1,6 +1,6 @@
 import { getAuthHeader, makeApiError, makeAuthApiError } from "../user/userFunctions";
 
-const BASE_URL = "http://localhost:5000/api/question-bank";
+const BASE_URL = (process.env.REACT_APP_API_URL || "http://localhost:5000") + "/api/question-bank";
 
 // Download a file from the backend and save it through the browser.
 // Going through fetch lets us show the backend's own message when the file is missing.

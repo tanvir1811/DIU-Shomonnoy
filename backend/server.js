@@ -19,6 +19,8 @@ const alumniRoutes = require("./alumni/alumniRoutes");            // NEW
 const cgpaRoutes = require("./cgpa/cgpaRoutes");                  // NEW
 
 const app = express();
+app.set("trust proxy", 1);
+app.set("trust proxy", 1);
 
 app.use(cors({ origin: process.env.CLIENT_ORIGIN || "http://localhost:3000" }));
 app.use(express.json());

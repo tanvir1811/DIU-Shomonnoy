@@ -1,6 +1,6 @@
 import { getAuthHeader, makeApiError, makeAuthApiError } from "./userFunctions";
 
-const BASE_URL = "http://localhost:5000/api/users";
+const BASE_URL = (process.env.REACT_APP_API_URL || "http://localhost:5000") + "/api/users";
 
 // Send the signup form (with the picture) to the backend
 export async function signupStudent(formData) {

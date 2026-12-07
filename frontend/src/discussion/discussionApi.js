@@ -1,7 +1,7 @@
 // Same pattern as bookApi.js, but for /api/discussions (JSON bodies)
 import { getAuthHeader, makeApiError, makeAuthApiError } from "../user/userFunctions";
 
-const API_URL = "http://localhost:5000/api/discussions";
+const API_URL = (process.env.REACT_APP_API_URL || "http://localhost:5000") + "/api/discussions";
 
 async function request(url, options = {}, needsLogin = true) {
   const response = await fetch(url, {

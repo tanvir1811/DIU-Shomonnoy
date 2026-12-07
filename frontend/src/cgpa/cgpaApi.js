@@ -1,7 +1,7 @@
 // Same pattern as noteApi.js, but for /api/cgpa (JSON bodies, login always required)
 import { getAuthHeader, makeAuthApiError } from "../user/userFunctions";
 
-const API_URL = "http://localhost:5000/api/cgpa";
+const API_URL = (process.env.REACT_APP_API_URL || "http://localhost:5000") + "/api/cgpa";
 
 async function request(url, options = {}) {
   const response = await fetch(url, {

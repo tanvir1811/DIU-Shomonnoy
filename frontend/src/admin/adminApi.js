@@ -1,6 +1,6 @@
 import { getAuthHeader, makeApiError, makeAuthApiError } from "../user/userFunctions";
 
-const BASE_URL = "http://localhost:5000/api/admin";
+const BASE_URL = (process.env.REACT_APP_API_URL || "http://localhost:5000") + "/api/admin";
 
 // Send email and password to the backend to log in as admin
 export async function loginAdmin(email, password) {

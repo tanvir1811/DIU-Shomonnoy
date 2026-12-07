@@ -1,5 +1,5 @@
 // Creates the first admin account:  npm run seed:admin
-require("dotenv").config();
+require("dotenv").config({ path: process.env.ENV_FILE || ".env" });
 const bcrypt = require("bcryptjs");
 const adminDatabase = require("../admin/adminDatabase");
 const pool = require("../config/database");

@@ -1,6 +1,6 @@
 import { getAuthHeader, makeApiError, makeAuthApiError } from "../user/userFunctions";
 
-const BASE_URL = "http://localhost:5000/api/notes";
+const BASE_URL = (process.env.REACT_APP_API_URL || "http://localhost:5000") + "/api/notes";
 
 // Get every note (public)
 export async function fetchAllNotes() {
