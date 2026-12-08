@@ -27,11 +27,17 @@ async function findById(adminId) {
   return rows[0] || null;
 }
 
+// CHANGED: Email is no longer updated here (an admin cannot change the email)
 async function updateAdmin(adminId, values) {
   await pool.query(
-    "UPDATE admins SET Name = ?, Email = ?, Department = ?, Phone_number = ?, UserName = ? WHERE admin_id = ?",
-    [values.Name, values.Email, values.Department, values.Phone_number, values.UserName, adminId]
+    "UPDATE admins SET Name = ?, Department = ?, Phone_number = ?, UserName = ? WHERE admin_id = ?",
+    [values.Name, values.Department, values.Phone_number, values.UserName, adminId]
   );
+}
+
+// NEW: save the new profile picture path
+async function updateProfilePic(adminId, picturePath) {
+  await pool.query("UPDATE admins SET Profile_Pic = ? WHERE admin_id = ?", [picturePath, adminId]);
 }
 
 async function updatePasswordHash(adminId, passwordHash) {
@@ -45,4 +51,4 @@ async function createAdmin(admin) {
   );
 }
 
-module.exports = { ensureAdminsTable, findByEmail, findById, updateAdmin, updatePasswordHash, createAdmin };
+module.exports = { ensureAdminsTable, findByEmail, findById, updateAdmin, updateProfilePic, updatePasswordHash, createAdmin };

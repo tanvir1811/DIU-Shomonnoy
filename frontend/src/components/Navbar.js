@@ -172,7 +172,15 @@ function Navbar() {
               <NavLink to="/admin/dashboard" className={authClass} onClick={closeMenu}>
                 Dashboard
               </NavLink>
+
+              
             )}
+
+            {isAdmin && (
+  <NavLink to="/admin/profile" className={authClass} onClick={closeMenu}>
+    Profile
+  </NavLink>
+                         )}
 
             {loggedInUser !== null && (
               <button className="auth-btn" onClick={handleLogoutClick}>

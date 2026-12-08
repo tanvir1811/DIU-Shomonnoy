@@ -27,3 +27,18 @@ export async function updateAdminProfile(adminId, profileValues) {
   }
   return response.json();
 }
+
+// NEW: upload a new admin profile picture (the browser sets the multipart Content-Type itself)
+export async function updateAdminProfilePicture(adminId, pictureFile) {
+  const formData = new FormData();
+  formData.append("Profile_Pic", pictureFile);
+  const response = await fetch(BASE_URL + "/" + adminId + "/picture", {
+    method: "PUT",
+    headers: { ...getAuthHeader() },
+    body: formData,
+  });
+  if (!response.ok) {
+    throw await makeAuthApiError(response, "Profile picture update failed");
+  }
+  return response.json();
+}

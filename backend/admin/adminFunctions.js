@@ -3,6 +3,7 @@ require("dotenv").config();
 const bcrypt = require("bcryptjs");
 const { makeToken } = require("../middleware/auth");
 const { makeFileUrl } = require("../utils/fileUrl");
+const cloud = require("../utils/cloudStorage"); // NEW: used to remove the old picture
 const adminDatabase = require("./adminDatabase");
 
 function toPublicAdmin(req, admin) {
@@ -75,17 +76,16 @@ async function login(req, res) {
   }
 }
 
+// CHANGED: the email is no longer read or checked, it can never be changed here
 async function updateProfile(req, res) {
   try {
     const adminId = req.params.id;
     if (req.auth.id !== String(adminId)) return res.status(403).json({ message: "You can only edit your own profile." });
     const current = await adminDatabase.findById(adminId);
     if (!current) return res.status(404).json({ message: "Admin not found." });
-    if (!req.body.Email || !req.body.Email.includes("@")) return res.status(400).json({ message: "Please enter a valid email." });
 
     await adminDatabase.updateAdmin(adminId, {
       Name: req.body.Name || current.Name,
-      Email: req.body.Email.toLowerCase(),
       Department: req.body.Department ?? current.Department,
       Phone_number: req.body.Phone_number ?? current.Phone_number,
       UserName: req.body.UserName || current.UserName,
@@ -93,10 +93,33 @@ async function updateProfile(req, res) {
     const updated = await adminDatabase.findById(adminId);
     res.json({ ...toPublicAdmin(req, updated), token: req.headers.authorization.slice(7) });
   } catch (error) {
-    if (error.code === "ER_DUP_ENTRY") return res.status(409).json({ message: "Email or username already taken." });
+    if (error.code === "ER_DUP_ENTRY") return res.status(409).json({ message: "Username already taken." });
     console.error(error);
     res.status(500).json({ message: "Admin profile update failed." });
   }
 }
 
-module.exports = { login, updateProfile, seedAdminFromEnv };
+// NEW: change the profile picture (the upload middleware has already saved the file, locally or in the cloud)
+async function updateProfilePicture(req, res) {
+  try {
+    const adminId = req.params.id;
+    if (req.auth.id !== String(adminId)) return res.status(403).json({ message: "You can only edit your own profile." });
+    const current = await adminDatabase.findById(adminId);
+    if (!current) return res.status(404).json({ message: "Admin not found." });
+    if (!req.file) return res.status(400).json({ message: "Please choose a picture." });
+
+    // IMPORTANT: keep the same stored format your student picture controller uses
+    await adminDatabase.updateProfilePic(adminId, "profile/" + req.file.filename);
+    if (current.Profile_Pic) {
+      try { cloud.deleteStored(current.Profile_Pic); } catch (error) { console.error("Could not remove the old picture:", error.message); }
+    }
+
+    const updated = await adminDatabase.findById(adminId);
+    res.json({ ...toPublicAdmin(req, updated), token: req.headers.authorization.slice(7) });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Could not update the profile picture." });
+  }
+}
+
+module.exports = { login, updateProfile, updateProfilePicture, seedAdminFromEnv };
