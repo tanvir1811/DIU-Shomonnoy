@@ -1,6 +1,7 @@
 // Logic for equipment listings
 const fs = require("fs");
 const path = require("path");
+const cloud = require("../utils/cloudStorage");
 const equipmentDatabase = require("./equipmentDatabase");
 
 const ASKING_TYPES = ["Rent", "Buy", "Lend"];
@@ -24,11 +25,11 @@ function toPublicEquipment(req, item) {
 }
 
 function removeFile(storedPath) {
-  if (storedPath) fs.unlink(path.join(__dirname, "..", "uploads", storedPath), function () {});
+  cloud.deleteStored(storedPath);
 }
 
 function removeUploaded(req) {
-  if (req.file) fs.unlink(req.file.path, function () {});
+  if (req.file) cloud.deleteStored("equipment/" + req.file.filename);
 }
 
 function isOwner(req, item) {
@@ -138,6 +139,7 @@ async function getEquipmentImage(req, res) {
   try {
     const item = await equipmentDatabase.getEquipmentById(req.params.id);
     if (!item || !item.Picture_Path) return res.status(404).json({ message: "No picture." });
+    if (cloud.isEnabled()) return res.redirect(cloud.getUrl(item.Picture_Path));
     const filePath = path.join(__dirname, "..", "uploads", "equipment", path.basename(item.Picture_Path));
     if (!fs.existsSync(filePath)) return res.status(404).json({ message: "The picture file is missing." });
     res.sendFile(filePath);

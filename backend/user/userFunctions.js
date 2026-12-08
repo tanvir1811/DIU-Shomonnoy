@@ -1,9 +1,8 @@
 // Logic for signup, login, profile update, picture change, password change and account deletion
 const bcrypt = require("bcryptjs");
-const fs = require("fs");
-const path = require("path");
 const { makeToken } = require("../middleware/auth");
 const { makeFileUrl } = require("../utils/fileUrl");
+const cloud = require("../utils/cloudStorage");
 const userDatabase = require("./userDatabase");
 
 function isStudentIdValid(id) { return /^\d{3}-\d{2}-\d{3,5}$/.test(id || ""); }
@@ -24,12 +23,12 @@ function toPublicUser(req, user) {
 }
 
 function deleteUploadedFile(file) {
-  if (file) fs.unlink(file.path, function () {});
+  if (file) cloud.deleteStored("profile/" + file.filename);
 }
 
-// Delete a stored file such as "notes/abc123.pdf" from the uploads folder (errors are ignored)
+// Delete a stored file such as "notes/abc123.pdf" (errors are ignored)
 function removeStoredFile(storedPath) {
-  if (storedPath) fs.unlink(path.join(__dirname, "..", "uploads", storedPath), function () {});
+  cloud.deleteStored(storedPath);
 }
 
 async function signup(req, res) {
@@ -102,7 +101,7 @@ async function updateProfile(req, res) {
   }
 }
 
-// NEW: a student changes their own profile picture. The old picture file is deleted.
+// A student changes their own profile picture. The old picture file is deleted.
 async function updateProfilePicture(req, res) {
   try {
     const studentId = req.params.id;
@@ -130,7 +129,7 @@ async function updateProfilePicture(req, res) {
   }
 }
 
-// NEW: a student changes their own password (the current password is required)
+// A student changes their own password (the current password is required)
 async function changePassword(req, res) {
   try {
     const studentId = req.params.id;
@@ -187,7 +186,7 @@ async function deleteAccount(req, res) {
 
     const uploadedFiles = await userDatabase.deleteUserAndContent(studentId);
 
-    // remove every file from disk
+    // remove every file
     uploadedFiles.forEach(removeStoredFile);
     removeStoredFile(user.Profile_Pic);
 

@@ -1,6 +1,7 @@
 // Logic for book listings
 const fs = require("fs");
 const path = require("path");
+const cloud = require("../utils/cloudStorage");
 const bookDatabase = require("./bookDatabase");
 
 const ASKING_TYPES = ["Rent", "Buy", "Lend"];
@@ -26,11 +27,11 @@ function toPublicBook(req, book) {
 }
 
 function removeFile(storedPath) {
-  if (storedPath) fs.unlink(path.join(__dirname, "..", "uploads", storedPath), function () {});
+  cloud.deleteStored(storedPath);
 }
 
 function removeUploaded(req) {
-  if (req.file) fs.unlink(req.file.path, function () {});
+  if (req.file) cloud.deleteStored("books/" + req.file.filename);
 }
 
 // True only when the logged-in student created this listing
@@ -143,6 +144,7 @@ async function getBookImage(req, res) {
   try {
     const book = await bookDatabase.getBookById(req.params.id);
     if (!book || !book.Photo_Path) return res.status(404).json({ message: "No photo." });
+    if (cloud.isEnabled()) return res.redirect(cloud.getUrl(book.Photo_Path));
     const filePath = path.join(__dirname, "..", "uploads", "books", path.basename(book.Photo_Path));
     if (!fs.existsSync(filePath)) return res.status(404).json({ message: "The photo file is missing." });
     res.sendFile(filePath);

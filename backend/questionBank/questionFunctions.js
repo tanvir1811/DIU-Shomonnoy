@@ -1,7 +1,6 @@
 // Logic for the question bank
-const fs = require("fs");
-const path = require("path");
 const { makeFileUrl } = require("../utils/fileUrl");
+const cloud = require("../utils/cloudStorage");
 const questionDatabase = require("./questionDatabase");
 
 function toPublicQuestion(req, q) {
@@ -18,12 +17,12 @@ function toPublicQuestion(req, q) {
     posted_at: String(q.posted_at).slice(0, 10),
     File_Url: makeFileUrl(req, q.File_Path),
     Answer_note_Url: makeFileUrl(req, q.Answer_note_Path), // "" when there is no answer note
-    Uploaded_by: q.Uploaded_by || "", // NEW: lets the frontend show Edit/Delete to the owner
+    Uploaded_by: q.Uploaded_by || "", // lets the frontend show Edit/Delete to the owner
   };
 }
 
 function removeFile(storedPath) {
-  if (storedPath) fs.unlink(path.join(__dirname, "..", "uploads", storedPath), function () {});
+  cloud.deleteStored(storedPath);
 }
 
 // True only when the logged-in student uploaded this question

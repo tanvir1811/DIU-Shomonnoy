@@ -5,6 +5,7 @@ const fs = require("fs");
 
 const { requireLogin } = require("../middleware/auth");
 const { uploadQuestionFiles } = require("../middleware/upload");
+const cloud = require("../utils/cloudStorage");
 
 const questionFunctions = require("./questionFunctions");
 const { getQuestionById } = require("./questionDatabase");
@@ -33,10 +34,17 @@ function makeDownloadHandler(pathColumn, label) {
         return res.status(404).json({ message: label + " not found." });
       }
 
-      // The database stores "questions/<name>", so keep only the file name
-      const filename = path.basename(String(question[pathColumn]).replace(/\\/g, "/"));
-      const filePath = path.join(uploadDirectory, filename);
+      // The database stores "questions/<name>"
+      const storedPath = String(question[pathColumn]).replace(/\\/g, "/");
+      const filename = path.basename(storedPath);
 
+      if (cloud.isEnabled()) {
+        const sent = await cloud.sendStoredFile(res, storedPath, filename);
+        if (!sent) return res.status(404).json({ message: label + " does not exist on the server." });
+        return;
+      }
+
+      const filePath = path.join(uploadDirectory, filename);
       if (!fs.existsSync(filePath)) {
         console.log("Missing file:", filePath);
         return res.status(404).json({ message: label + " does not exist on the server." });
