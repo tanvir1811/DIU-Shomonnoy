@@ -1,7 +1,6 @@
 // Logic for the DIU Upcoming Events panel
-const fs = require("fs");
-const path = require("path");
 const { makeFileUrl } = require("../utils/fileUrl");
+const cloud = require("../utils/cloudStorage");
 const eventDatabase = require("./eventDatabase");
 
 const EVENT_TYPES = ["Seminar", "Workshop", "Contest", "Club Event", "Cultural", "Sports", "Career Fair", "Other"];
@@ -34,11 +33,11 @@ function toPublicEvent(req, event) {
 }
 
 function removeFile(storedPath) {
-  if (storedPath) fs.unlink(path.join(__dirname, "..", "uploads", storedPath), function () {});
+  cloud.deleteStored(storedPath);
 }
 
 function removeUploaded(req) {
-  if (req.file) fs.unlink(req.file.path, function () {});
+  if (req.file) cloud.deleteStored("events/" + req.file.filename);
 }
 
 // Validate and clean the request body. Returns { error } or { data }

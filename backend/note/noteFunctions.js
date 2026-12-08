@@ -2,6 +2,7 @@
 const fs = require("fs");
 const path = require("path");
 const { makeFileUrl } = require("../utils/fileUrl");
+const cloud = require("../utils/cloudStorage");
 const noteDatabase = require("./noteDatabase");
 
 // The shape the frontend expects
@@ -16,12 +17,17 @@ function toPublicNote(req, note) {
     Description: note.Description || "",
     created_at: String(note.created_at).slice(0, 10),
     file_url: makeFileUrl(req, note.File_Path),
-    Uploaded_by: note.Uploaded_by || "", // NEW: lets the frontend show Edit/Delete to the owner
+    Uploaded_by: note.Uploaded_by || "", // lets the frontend show Edit/Delete to the owner
   };
 }
 
 function removeFile(storedPath) {
-  if (storedPath) fs.unlink(path.join(__dirname, "..", "uploads", storedPath), function () {});
+  cloud.deleteStored(storedPath);
+}
+
+// Removes the file that was just uploaded when the request is refused or fails
+function removeUploaded(req) {
+  if (req.file) removeFile("notes/" + req.file.filename);
 }
 
 // True only when the logged-in student uploaded this note
@@ -57,7 +63,7 @@ async function uploadNote(req, res) {
     const courseCode = String(req.body.Course_Code || "").trim();
     const courseName = String(req.body.Course_Name || "").trim();
     if (!courseCode || !courseName || !Semester || !Year || !req.file) {
-      if (req.file) fs.unlink(req.file.path, function () {});
+      removeUploaded(req);
       return res.status(400).json({ message: "Course code, course name, semester, year and a file are required." });
     }
     const noteId = await noteDatabase.createNote({
@@ -72,7 +78,7 @@ async function uploadNote(req, res) {
     res.status(201).json(toPublicNote(req, await noteDatabase.getNoteById(noteId)));
   } catch (error) {
     console.error(error);
-    if (req.file) fs.unlink(req.file.path, function () {});
+    removeUploaded(req);
     res.status(500).json({ message: "Could not upload note." });
   }
 }
@@ -82,18 +88,18 @@ async function updateNote(req, res) {
   try {
     const note = await noteDatabase.getNoteById(req.params.id);
     if (!note) {
-      if (req.file) fs.unlink(req.file.path, function () {});
+      removeUploaded(req);
       return res.status(404).json({ message: "Note not found." });
     }
     if (!isOwner(req, note)) {
-      if (req.file) fs.unlink(req.file.path, function () {});
+      removeUploaded(req);
       return res.status(403).json({ message: "Only the owner can edit this note." });
     }
     const { Semester, Year, Description } = req.body;
     const courseCode = String(req.body.Course_Code || "").trim();
     const courseName = String(req.body.Course_Name || "").trim();
     if (!courseCode || !courseName || !Semester || !Year) {
-      if (req.file) fs.unlink(req.file.path, function () {});
+      removeUploaded(req);
       return res.status(400).json({ message: "Course code, course name, semester and year are required." });
     }
     await noteDatabase.updateNote(req.params.id, {
@@ -108,7 +114,7 @@ async function updateNote(req, res) {
     res.json(toPublicNote(req, await noteDatabase.getNoteById(req.params.id)));
   } catch (error) {
     console.error(error);
-    if (req.file) fs.unlink(req.file.path, function () {});
+    removeUploaded(req);
     res.status(500).json({ message: "Could not update note." });
   }
 }
@@ -121,6 +127,13 @@ function makeDownloadHandler(pathColumn, label) {
       if (!note) return res.status(404).json({ message: "Note not found." });
       const storedPath = note[pathColumn];
       if (!storedPath) return res.status(404).json({ message: "This note has no " + label + "." });
+
+      if (cloud.isEnabled()) {
+        const sent = await cloud.sendStoredFile(res, storedPath, path.basename(storedPath));
+        if (!sent) res.status(404).json({ message: "The " + label + " file is missing." });
+        return;
+      }
+
       const folder = path.basename(path.dirname(storedPath));
       const fileName = path.basename(storedPath);
       const filePath = path.join(__dirname, "..", "uploads", folder, fileName);

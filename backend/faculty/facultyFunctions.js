@@ -1,26 +1,17 @@
 // Logic for faculty info
-const fs = require("fs");
-const path = require("path");
+const { makeFileUrl } = require("../utils/fileUrl");
+const cloud = require("../utils/cloudStorage");
 const facultyDatabase = require("./facultyDatabase");
 
-// Turn the saved photo path ("faculty/abc.jpg") into a full link the browser can open.
-// Old rows that still hold a normal web link are returned as they are.
-function makePhotoUrl(req, savedPath) {
-  if (!savedPath) return "";
-  if (savedPath.startsWith("http://") || savedPath.startsWith("https://")) return savedPath;
-  return req.protocol + "://" + req.get("host") + "/uploads/" + savedPath;
-}
-
 function toPublicFaculty(req, faculty) {
-  return { ...faculty, Image: makePhotoUrl(req, faculty.Image) };
+  // makeFileUrl returns old rows that hold a normal web link as they are
+  return { ...faculty, Image: makeFileUrl(req, faculty.Image) };
 }
 
-// Delete an uploaded faculty photo from the disk (old web links are left alone)
+// Delete an uploaded faculty photo (old web links are left alone)
 function removePhotoFile(savedPath) {
   if (!savedPath || !savedPath.startsWith("faculty/")) return;
-  fs.unlink(path.join(__dirname, "..", "uploads", savedPath), function (error) {
-    if (error && error.code !== "ENOENT") console.error("Could not delete photo:", error.message);
-  });
+  cloud.deleteStored(savedPath);
 }
 
 function readFacultyValues(body) {
