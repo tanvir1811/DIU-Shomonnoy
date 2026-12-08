@@ -16,6 +16,7 @@ function toPublicNote(req, note) {
     Description: note.Description || "",
     created_at: String(note.created_at).slice(0, 10),
     file_url: makeFileUrl(req, note.File_Path),
+    Uploaded_by: note.Uploaded_by || "", // NEW: lets the frontend show Edit/Delete to the owner
   };
 }
 
