@@ -1,4 +1,4 @@
-// Logic for signup, login and profile update
+// Logic for signup, login, profile update, picture change, password change and account deletion
 const bcrypt = require("bcryptjs");
 const fs = require("fs");
 const path = require("path");
@@ -25,6 +25,11 @@ function toPublicUser(req, user) {
 
 function deleteUploadedFile(file) {
   if (file) fs.unlink(file.path, function () {});
+}
+
+// Delete a stored file such as "notes/abc123.pdf" from the uploads folder (errors are ignored)
+function removeStoredFile(storedPath) {
+  if (storedPath) fs.unlink(path.join(__dirname, "..", "uploads", storedPath), function () {});
 }
 
 async function signup(req, res) {
@@ -97,4 +102,100 @@ async function updateProfile(req, res) {
   }
 }
 
-module.exports = { signup, login, updateProfile };
+// NEW: a student changes their own profile picture. The old picture file is deleted.
+async function updateProfilePicture(req, res) {
+  try {
+    const studentId = req.params.id;
+    if (req.auth.role !== "student" || req.auth.id !== studentId) {
+      deleteUploadedFile(req.file);
+      return res.status(403).json({ message: "You can only change your own picture." });
+    }
+    if (!req.file) return res.status(400).json({ message: "Please choose a picture." });
+
+    const current = await userDatabase.findById(studentId);
+    if (!current) {
+      deleteUploadedFile(req.file);
+      return res.status(404).json({ message: "User not found." });
+    }
+
+    await userDatabase.updateProfilePic(studentId, "profile/" + req.file.filename);
+    removeStoredFile(current.Profile_Pic); // the old picture is replaced
+
+    const updated = await userDatabase.findById(studentId);
+    res.json({ ...toPublicUser(req, updated), token: req.headers.authorization.slice(7) });
+  } catch (error) {
+    deleteUploadedFile(req.file);
+    console.error(error);
+    res.status(500).json({ message: "Could not change the picture." });
+  }
+}
+
+// NEW: a student changes their own password (the current password is required)
+async function changePassword(req, res) {
+  try {
+    const studentId = req.params.id;
+    if (req.auth.role !== "student" || req.auth.id !== studentId) {
+      return res.status(403).json({ message: "You can only change your own password." });
+    }
+
+    const { CurrentPassword, NewPassword } = req.body || {};
+    if (!CurrentPassword || !NewPassword) {
+      return res.status(400).json({ message: "Please enter your current and new password." });
+    }
+    if (NewPassword.length < 6) {
+      return res.status(400).json({ message: "New password must be at least 6 characters." });
+    }
+    if (CurrentPassword === NewPassword) {
+      return res.status(400).json({ message: "The new password must be different from the current one." });
+    }
+
+    const user = await userDatabase.findById(studentId);
+    if (!user) return res.status(404).json({ message: "User not found." });
+
+    const passwordOk = await bcrypt.compare(CurrentPassword, user.Password_hash);
+    // 403 (not 401) so the frontend does not mistake a typo for an expired login
+    if (!passwordOk) return res.status(403).json({ message: "Current password is wrong." });
+
+    const passwordHash = await bcrypt.hash(NewPassword, 10);
+    await userDatabase.updatePasswordHash(studentId, passwordHash);
+    res.json({ message: "Password changed." });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Could not change the password." });
+  }
+}
+
+// A student deletes their own account (password required).
+// Everything they own is deleted too: notes, question banks, books, equipment,
+// discussions, comments, events, alumni card and CGPA records, plus all their files.
+async function deleteAccount(req, res) {
+  try {
+    const studentId = req.params.id;
+    if (req.auth.role !== "student" || req.auth.id !== studentId) {
+      return res.status(403).json({ message: "You can only delete your own account." });
+    }
+
+    const password = req.body && req.body.Password;
+    if (!password) return res.status(400).json({ message: "Please enter your password to confirm." });
+
+    const user = await userDatabase.findById(studentId);
+    if (!user) return res.status(404).json({ message: "User not found." });
+
+    const passwordOk = await bcrypt.compare(password, user.Password_hash);
+    // 403 (not 401) so the frontend does not mistake a typo for an expired login
+    if (!passwordOk) return res.status(403).json({ message: "Wrong password." });
+
+    const uploadedFiles = await userDatabase.deleteUserAndContent(studentId);
+
+    // remove every file from disk
+    uploadedFiles.forEach(removeStoredFile);
+    removeStoredFile(user.Profile_Pic);
+
+    res.json({ message: "Your account has been deleted." });
+  } catch (error) {
+    console.error("Account deletion failed:", error);
+    res.status(500).json({ message: "Account deletion failed." });
+  }
+}
+
+module.exports = { signup, login, updateProfile, updateProfilePicture, changePassword, deleteAccount };

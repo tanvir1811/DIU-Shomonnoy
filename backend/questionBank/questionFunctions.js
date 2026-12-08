@@ -18,6 +18,7 @@ function toPublicQuestion(req, q) {
     posted_at: String(q.posted_at).slice(0, 10),
     File_Url: makeFileUrl(req, q.File_Path),
     Answer_note_Url: makeFileUrl(req, q.Answer_note_Path), // "" when there is no answer note
+    Uploaded_by: q.Uploaded_by || "", // NEW: lets the frontend show Edit/Delete to the owner
   };
 }
 

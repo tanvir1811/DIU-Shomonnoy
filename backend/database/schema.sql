@@ -30,19 +30,24 @@ CREATE TABLE IF NOT EXISTS admins (
 CREATE TABLE IF NOT EXISTS notes (
   Note_id          INT AUTO_INCREMENT PRIMARY KEY,
   Title            VARCHAR(200) NOT NULL,
+  Course_Code      VARCHAR(50)  DEFAULT '',
+  Course_Name      VARCHAR(150) DEFAULT '',
   Course           VARCHAR(100) NOT NULL,
   Semester         VARCHAR(20)  NOT NULL,
   Year             VARCHAR(4)   NOT NULL,
   Description      TEXT,
   File_Path        VARCHAR(255) NOT NULL,
   Num_of_downloads INT DEFAULT 0,
-  Uploaded_by      VARCHAR(20),
-  created_at       TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  Uploaded_by      VARCHAR(20) NULL,
+  created_at       TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (Uploaded_by) REFERENCES users(student_id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS question_bank (
   QuestionBankId   INT AUTO_INCREMENT PRIMARY KEY,
   Title            VARCHAR(200) NOT NULL,
+  Course_Code      VARCHAR(50)  DEFAULT '',
+  Course_Name      VARCHAR(150) DEFAULT '',
   ExamType         VARCHAR(30)  NOT NULL DEFAULT 'Midterm',
   Department       VARCHAR(120) NOT NULL,
   Semester         VARCHAR(20)  NOT NULL,
@@ -51,8 +56,9 @@ CREATE TABLE IF NOT EXISTS question_bank (
   File_Path        VARCHAR(255) NOT NULL,
   Answer_note_Path VARCHAR(255) DEFAULT '',
   Num_of_downloads INT DEFAULT 0,
-  Uploaded_by      VARCHAR(20),
-  posted_at        TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  Uploaded_by      VARCHAR(20) NULL,
+  posted_at        TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (Uploaded_by) REFERENCES users(student_id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS faculty (

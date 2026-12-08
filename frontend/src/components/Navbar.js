@@ -13,6 +13,7 @@ function Navbar() {
   const location = useLocation(); // makes the navbar refresh after every page change
   const loggedInUser = getLoggedInUser();
   const isAdmin = loggedInUser !== null && loggedInUser.role === "admin";
+  const isStudent = loggedInUser !== null && !isAdmin;
 
   // Close everything whenever the page changes
   useEffect(() => {
@@ -154,8 +155,13 @@ function Navbar() {
               </NavLink>
             )}
 
-            {/* Logged in as a student */}
-            {loggedInUser !== null && !isAdmin && (
+            {/* Logged in as a student: dashboard and profile */}
+            {isStudent && (
+              <NavLink to="/dashboard" className={authClass} onClick={closeMenu}>
+                Dashboard
+              </NavLink>
+            )}
+            {isStudent && (
               <NavLink to="/profile" className={authClass} onClick={closeMenu}>
                 Profile
               </NavLink>
