@@ -1,7 +1,6 @@
 // Logic for Alumni Connect: one card per account, verified by graduation year
-const fs = require("fs");
-const path = require("path");
 const { makeFileUrl } = require("../utils/fileUrl");
+const cloud = require("../utils/cloudStorage");
 const alumniDatabase = require("./alumniDatabase");
 
 const FIRST_GRADUATION_YEAR = 2005; // nobody can have graduated before this
@@ -23,11 +22,11 @@ function toPublicCard(req, card) {
 }
 
 function removeFile(storedPath) {
-  if (storedPath) fs.unlink(path.join(__dirname, "..", "uploads", storedPath), function () {});
+  cloud.deleteStored(storedPath);
 }
 
 function removeUploaded(req) {
-  if (req.file) fs.unlink(req.file.path, function () {});
+  if (req.file) cloud.deleteStored("alumni/" + req.file.filename);
 }
 
 function isOwner(req, card) {
